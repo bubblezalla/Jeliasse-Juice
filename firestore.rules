@@ -1,0 +1,75 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidItem(item) {
+      return item is map
+        && item.keys().hasAll(['menu', 'jumlah', 'subtotal'])
+        && item.keys().hasOnly(['menu', 'jumlah', 'subtotal'])
+        && item.menu is string
+        && item.menu.size() >= 1
+        && item.menu.size() <= 100
+        && item.jumlah is int
+        && item.jumlah >= 1
+        && item.jumlah <= 99
+        && item.subtotal is number
+        && item.subtotal >= 0
+        && item.subtotal <= 100000000;
+    }
+
+    function isValidPesanan(data) {
+      return data is map
+        && data.keys().hasAll(['nama_pemesan', 'items', 'total', 'status', 'waktu'])
+        && data.keys().hasOnly(['nama_pemesan', 'items', 'total', 'status', 'waktu'])
+        && data.nama_pemesan is string
+        && data.nama_pemesan.size() >= 1
+        && data.nama_pemesan.size() <= 80
+        && data.items is list
+        && data.items.size() >= 1
+        && data.items.size() <= 20
+        && isValidItem(data.items[0])
+        && data.total is number
+        && data.total > 0
+        && data.total <= 100000000
+        && data.status in ['baru', 'selesai']
+        && data.waktu is timestamp;
+    }
+
+    match /pesanan/{orderId} {
+      allow get: if isValidId(orderId);
+      allow list: if true;
+
+      allow create: if isValidId(orderId)
+        && isValidPesanan(incoming())
+        && incoming().status == 'baru'
+        && incoming().waktu == request.time;
+
+      allow update: if isValidId(orderId)
+        && isValidPesanan(incoming())
+        && existing().status == 'baru'
+        && incoming().status == 'selesai'
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+        && incoming().nama_pemesan == existing().nama_pemesan
+        && incoming().items == existing().items
+        && incoming().total == existing().total
+        && incoming().waktu == existing().waktu;
+
+      allow delete: if false;
+    }
+  }
+}

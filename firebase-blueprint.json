@@ -1,0 +1,42 @@
+{
+  "entities": {
+    "Pesanan": {
+      "title": "Pesanan",
+      "description": "Data pesanan jus dan salad buah yang masuk dari halaman pemesanan ke kasir.",
+      "type": "object",
+      "properties": {
+        "nama_pemesan": {
+          "type": "string",
+          "description": "Nama pelanggan yang memesan",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "items": {
+          "type": "array",
+          "description": "Daftar item jus dan salad buah dalam pesanan (maksimal 20 baris)"
+        },
+        "total": {
+          "type": "number",
+          "description": "Total harga pesanan dalam Rupiah"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["baru", "selesai"],
+          "description": "Status proses pesanan di kasir"
+        },
+        "waktu": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp saat pesanan dibuat"
+        }
+      },
+      "required": ["nama_pemesan", "items", "total", "status", "waktu"]
+    }
+  },
+  "firestore": {
+    "/pesanan/{orderId}": {
+      "schema": { "$ref": "#/entities/Pesanan" },
+      "description": "Koleksi pesanan masuk secara realtime untuk kasir Jeliasse Juice."
+    }
+  }
+}

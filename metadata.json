@@ -1,0 +1,6 @@
+{
+  "name": "Berrywell — Berry Bowl",
+  "description": "Full-screen product hero and three-slide smoothie bowl slider for Berrywell.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
