@@ -803,7 +803,7 @@ html.pre .buy > * {
   :root {
     --m: min(100vw / 430, 100svh / 760);
     --u: var(--m);
-    --f: min(100vw * 0.92 / 885, 100svh * 0.5 / 540);
+    --f: min(100vw * 0.90 / 920, 100svh * 0.44 / 540);
   }
 
   body {
@@ -816,47 +816,39 @@ html.pre .buy > * {
     flex-direction: column;
     height: auto;
     min-height: 100svh;
-    padding: 0 calc(22 * var(--m)) calc(28 * var(--m));
+    overflow-x: hidden;
+    padding: env(safe-area-inset-top, 0px) calc(20 * var(--m)) calc(28 * var(--m) + env(safe-area-inset-bottom, 0px));
   }
 
   .logo {
     left: calc(18 * var(--m));
-    top: calc(12 * var(--m));
-    width: calc(118 * var(--m));
+    top: calc(14 * var(--m) + env(safe-area-inset-top, 0px));
+    width: calc(122 * var(--m));
     height: calc(58 * var(--m));
   }
 
   .icons {
     right: calc(18 * var(--m));
-    top: calc(22 * var(--m));
+    top: calc(20 * var(--m) + env(safe-area-inset-top, 0px));
     gap: calc(10 * var(--m));
   }
 
   .ic {
-    width: max(32px, calc(38 * var(--m)));
-    height: max(32px, calc(38 * var(--m)));
-  }
-
-  .links {
-    position: static;
-    transform: none;
-    margin-top: calc(80 * var(--m));
-    gap: calc(20 * var(--m));
-    justify-content: center;
-    font-size: max(12px, calc(14 * var(--m)));
+    width: max(40px, calc(40 * var(--m)));
+    height: max(40px, calc(40 * var(--m)));
   }
 
   .stage {
     display: block;
     position: relative;
     height: calc(595 * var(--f));
-    margin: calc(8 * var(--m)) calc(-22 * var(--m)) 0;
+    margin: calc(78 * var(--m)) calc(-20 * var(--m)) 0;
     pointer-events: none;
     z-index: 2;
   }
 
   .frame {
-    left: calc(50% - 745 * var(--f));
+    left: calc(50% - 758 * var(--f));
     top: calc(-150 * var(--f));
   }
 
@@ -867,7 +859,7 @@ html.pre .buy > * {
 
   .bg::after {
     left: calc(50% - 68 * var(--f));
-    top: calc(108 * var(--m) + 295 * var(--f));
+    top: calc(96 * var(--m) + 295 * var(--f));
   }
 
   .lower {
@@ -875,6 +867,7 @@ html.pre .buy > * {
     flex-direction: column;
     position: relative;
     z-index: 10;
+    margin-top: calc(4 * var(--m));
   }
 
   .info {
@@ -883,8 +876,14 @@ html.pre .buy > * {
     order: 1;
   }
 
+  .back {
+    min-height: 36px;
+    font-size: max(12px, calc(13 * var(--m)));
+    margin-bottom: calc(6 * var(--m));
+  }
+
   .name {
-    font-size: max(22px, calc(32 * var(--m)));
+    font-size: max(24px, calc(32 * var(--m)));
   }
 
   .name span {
@@ -897,18 +896,21 @@ html.pre .buy > * {
 
   .spec {
     white-space: normal;
-    font-size: max(12px, calc(14 * var(--m)));
+    font-size: max(13px, calc(14 * var(--m)));
+    line-height: 1.4;
     margin-top: calc(8 * var(--m));
   }
 
   .pills {
     margin-top: calc(12 * var(--m));
     gap: calc(10 * var(--m));
+    flex-wrap: wrap;
   }
 
   .pill {
-    font-size: max(11px, calc(13 * var(--m)));
-    padding: calc(6 * var(--m)) calc(14 * var(--m));
+    font-size: max(12px, calc(13 * var(--m)));
+    padding: calc(7 * var(--m)) calc(15 * var(--m));
+    min-height: 30px;
   }
 
   .buy {
@@ -916,33 +918,80 @@ html.pre .buy > * {
     order: 2;
     margin-top: calc(20 * var(--m));
     flex-wrap: wrap;
-    row-gap: 12px;
+    align-items: center;
+    gap: 12px calc(18 * var(--m));
   }
 
   .price {
     width: auto;
-    font-size: max(22px, calc(34 * var(--m)));
-    margin-right: calc(26 * var(--m));
+    font-size: max(24px, calc(34 * var(--m)));
+    margin-right: calc(8 * var(--m));
   }
 
   .step {
-    gap: calc(18 * var(--m));
+    gap: calc(14 * var(--m));
+  }
+
+  .sb {
+    width: max(36px, calc(36 * var(--m)));
+    height: max(36px, calc(36 * var(--m)));
+    border-radius: 8px;
+  }
+
+  .qty {
+    font-size: max(16px, calc(20 * var(--m)));
+    min-width: 1.5ch;
   }
 
   .cta {
     margin-left: auto;
-    height: max(36px, calc(44 * var(--m)));
-    padding: 0 calc(28 * var(--m));
-    font-size: max(13px, calc(15 * var(--m)));
+    height: max(42px, calc(46 * var(--m)));
+    padding: 0 calc(26 * var(--m));
+    font-size: max(14px, calc(15 * var(--m)));
   }
 
   .para {
     position: static;
     order: 3;
     width: auto;
-    max-width: 34em;
-    margin-top: calc(16 * var(--m));
-    font-size: max(12px, calc(13.5 * var(--m)));
+    max-width: 38em;
+    margin-top: calc(18 * var(--m));
+    font-size: max(13px, calc(13.5 * var(--m)));
+    line-height: 1.45;
+  }
+
+  .drawer-panel {
+    width: min(420px, 100vw);
+    padding: 22px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .kasir-wrap {
+    padding: calc(20px + env(safe-area-inset-top, 0px)) 16px calc(28px + env(safe-area-inset-bottom, 0px));
+    gap: 18px;
+  }
+
+  .kasir-topbar {
+    padding-bottom: 16px;
+    gap: 12px;
+  }
+
+  .kasir-card {
+    padding: 16px;
+    border-radius: 16px;
+    gap: 12px;
+  }
+
+  .kasir-btn-solid,
+  .kasir-btn-outline {
+    height: 40px;
+    padding: 0 18px;
+  }
+}
+
+@media (max-width: 360px) {
+  .buy .cta {
+    width: 100%;
+    margin-left: 0;
   }
 }
 
@@ -950,19 +999,16 @@ html.pre .buy > * {
   :root {
     --m: min(100vw / 900, 100svh / 400);
     --u: var(--m);
-    --f: min(100vw * 0.62 / 885, 100svh * 0.78 / 540);
-  }
-
-  .links {
-    margin-top: calc(22 * var(--m));
+    --f: min(100vw * 0.62 / 885, 100svh * 0.72 / 540);
   }
 
   .stage {
-    height: calc(590 * var(--f));
+    margin-top: calc(58 * var(--m));
+    height: calc(560 * var(--f));
   }
 
   .bg::after {
-    top: calc(52 * var(--m) + 295 * var(--f));
+    top: calc(68 * var(--m) + 280 * var(--f));
   }
 
   .lower {
