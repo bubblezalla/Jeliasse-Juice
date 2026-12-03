@@ -1,5 +1,3 @@
-@import "tailwindcss";
-
 @font-face {
   font-family: "League Gothic";
   font-style: normal;
@@ -47,6 +45,11 @@ body {
   overflow: hidden;
 }
 
+body.kasir-body {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
 a {
   text-decoration: none;
   color: inherit;
@@ -74,7 +77,6 @@ button:focus-visible {
 }
 
 html.pre .logo,
-html.pre .links a,
 html.pre .icons .ic,
 html.pre .para,
 html.pre .w,
@@ -134,36 +136,6 @@ html.pre .buy > * {
   overflow: visible;
 }
 
-.links {
-  position: absolute;
-  left: calc(50% - 3 * var(--u));
-  top: calc(63 * var(--u));
-  transform: translate(-50%, -50%);
-  display: flex;
-  align-items: center;
-  gap: calc(46 * var(--u));
-  font-weight: 500;
-  font-size: max(12px, calc(17.5 * var(--u)));
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  z-index: 10;
-}
-
-.links a {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 4px 0;
-  min-width: 24px;
-  min-height: 24px;
-  text-align: center;
-  transition: opacity 0.2s ease;
-}
-
-.links a:hover {
-  opacity: 0.78;
-}
-
 .icons {
   position: absolute;
   right: calc(65 * var(--u));
@@ -220,6 +192,10 @@ html.pre .buy > * {
   display: grid;
   place-items: center;
   font-variant-numeric: tabular-nums;
+}
+
+.badge[hidden] {
+  display: none;
 }
 
 .stage {
@@ -499,7 +475,12 @@ html.pre .buy > * {
   transform: scale(0.98);
 }
 
-/* On-demand overlay drawer (only visible when user clicks cart/account/menu info) */
+.cta:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+/* Cart Drawer */
 .drawer-backdrop {
   position: fixed;
   inset: 0;
@@ -509,6 +490,10 @@ html.pre .buy > * {
   z-index: 40;
   display: flex;
   justify-content: flex-end;
+}
+
+.drawer-backdrop[hidden] {
+  display: none;
 }
 
 .drawer-panel {
@@ -554,6 +539,99 @@ html.pre .buy > * {
   background: rgba(255, 255, 255, 0.14);
 }
 
+.drawer-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+}
+
+.drawer-notice {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.drawer-empty {
+  margin: 0;
+  opacity: 0.85;
+  font-size: 14px;
+}
+
+.cart-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cart-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.cart-row-name {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.cart-row-price {
+  font-size: 13px;
+  opacity: 0.82;
+  font-variant-numeric: tabular-nums;
+}
+
+.cart-row-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cart-row-qty {
+  font-variant-numeric: tabular-nums;
+  min-width: 1.5ch;
+  text-align: center;
+}
+
+.cart-footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 12px;
+}
+
+.cart-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cart-field-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.cart-total-row {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cart-submit {
+  margin-left: 0;
+  width: 100%;
+}
+
 .kasir-input {
   width: 100%;
   padding: 12px 16px;
@@ -576,11 +654,10 @@ html.pre .buy > * {
   background: rgba(255, 255, 255, 0.18);
 }
 
+/* Kasir Page (kasir.html) */
 .kasir-screen {
-  position: fixed;
-  inset: 0;
-  z-index: 45;
-  overflow-y: auto;
+  position: relative;
+  min-height: 100svh;
   background: var(--c);
   color: #fff;
 }
@@ -652,23 +729,10 @@ html.pre .buy > * {
   flex-wrap: wrap;
 }
 
-.kasir-btn-outline {
-  height: 42px;
-  padding: 0 20px;
-  border-radius: 99px;
-  border: 1px solid rgba(255, 255, 255, 0.72);
-  font-size: 14px;
-  font-weight: 500;
-  color: #fff;
-  white-space: nowrap;
-  transition: background-color 0.2s ease, transform 0.2s ease;
-}
-
-.kasir-btn-outline:hover {
-  background: rgba(255, 255, 255, 0.14);
-}
-
 .kasir-btn-solid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   height: 42px;
   padding: 0 24px;
   border-radius: 99px;
@@ -682,6 +746,11 @@ html.pre .buy > * {
 
 .kasir-btn-solid:hover {
   transform: scale(1.03);
+}
+
+.kasir-btn-solid:disabled {
+  opacity: 0.7;
+  cursor: wait;
 }
 
 .kasir-section-head {
@@ -718,6 +787,12 @@ html.pre .buy > * {
 .kasir-list {
   display: grid;
   gap: 14px;
+}
+
+.kasir-empty {
+  margin: 0;
+  color: var(--accent);
+  font-size: 15px;
 }
 
 .kasir-card {
@@ -981,8 +1056,7 @@ html.pre .buy > * {
     gap: 12px;
   }
 
-  .kasir-btn-solid,
-  .kasir-btn-outline {
+  .kasir-btn-solid {
     height: 40px;
     padding: 0 18px;
   }
@@ -1039,7 +1113,6 @@ html.pre .buy > * {
 
 @media (prefers-reduced-motion: reduce) {
   html.pre .logo,
-  html.pre .links a,
   html.pre .icons .ic,
   html.pre .para,
   html.pre .w,

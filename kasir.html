@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Jeliasse Juice — Kasir</title>
+    <meta
+      name="description"
+      content="Halaman Kasir realtime untuk memantau dan menyelesaikan pesanan masuk Jeliasse Juice."
+    />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/manrope.woff2" crossorigin />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body class="kasir-body">
+    <section class="kasir-screen" aria-label="Kasir">
+      <div class="kasir-wrap">
+        <header class="kasir-topbar">
+          <div class="kasir-brand">
+            <h1 class="kasir-title" id="namaUsaha">Jeliasse Juice</h1>
+            <p class="kasir-sub">Kasir, pesanan masuk otomatis (realtime)</p>
+          </div>
+          <div class="kasir-actions">
+            <a class="kasir-btn-solid" href="index.html">Halaman Pemesanan</a>
+          </div>
+        </header>
+
+        <div class="kasir-section-head">
+          <h2 class="kasir-h2">
+            <span>Pesanan Masuk</span>
+            <span class="kasir-count" id="jml">0</span>
+          </h2>
+        </div>
+
+        <div class="kasir-card" id="errorBox" hidden style="border-color: rgba(255, 255, 255, 0.5)">
+          <p id="errorText" style="margin: 0; font-size: 14px; line-height: 1.5"></p>
+        </div>
+
+        <div class="kasir-list" id="daftar">
+          <p class="kasir-empty">Memuat pesanan masuk...</p>
+        </div>
+
+        <footer class="kasir-footer" id="footer">Jeliasse Juice · Kasir</footer>
+      </div>
+    </section>
+
+    <script type="module">
+      import { NAMA_USAHA, firebaseConfig, FIRESTORE_DATABASE_ID } from "./config.js";
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+      import {
+        getFirestore,
+        collection,
+        onSnapshot,
+        query,
+        orderBy,
+        doc,
+        getDocFromServer,
+        updateDoc,
+      } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app, FIRESTORE_DATABASE_ID);
+      const koleksi = collection(db, "pesanan");
+
+      function handleFirestoreError(error, operationType, path) {
+        const errInfo = {
+          error: error instanceof Error ? error.message : String(error),
+          authInfo: {
+            userId: null,
+            email: null,
+            emailVerified: null,
+            isAnonymous: null,
+            tenantId: null,
+            providerInfo: [],
+          },
+          operationType,
+          path,
+        };
+        console.error("Firestore Error: ", JSON.stringify(errInfo));
+        throw new Error(JSON.stringify(errInfo));
+      }
+
+      (async function testConnection() {
+        try {
+          await getDocFromServer(doc(db, "test", "connection"));
+        } catch (error) {
+          if (error instanceof Error && error.message.includes("the client is offline")) {
+            console.error("Please check your Firebase configuration.");
+          }
+        }
+      })();
+
+      document.getElementById("namaUsaha").textContent = NAMA_USAHA;
+      document.getElementById("footer").textContent = `${NAMA_USAHA} · Kasir`;
+      document.title = `${NAMA_USAHA} — Kasir`;
+
+      const rupiah = (n) => `Rp ${(n || 0).toLocaleString("id-ID")}`;
+      const box = document.getElementById("daftar");
+      const jml = document.getElementById("jml");
+      const errorBox = document.getElementById("errorBox");
+      const errorText = document.getElementById("errorText");
+
+      function showError(msg) {
+        errorText.textContent = msg;
+        errorBox.hidden = false;
+      }
+
+      function hideError() {
+        errorBox.hidden = true;
+        errorText.textContent = "";
+      }
+
+      // Tombol Selesai -> ubah status di Firebase
+      box.addEventListener("click", async (e) => {
+        const b = e.target.closest("button[data-id]");
+        if (!b || b.disabled) return;
+        const orderId = b.dataset.id;
+        b.disabled = true;
+        b.textContent = "Menyimpan...";
+        try {
+          await updateDoc(doc(db, "pesanan", orderId), { status: "selesai" });
+        } catch (err) {
+          b.disabled = false;
+          b.textContent = "Selesai";
+          try {
+            handleFirestoreError(err, "update", `pesanan/${orderId}`);
+          } catch (wrapped) {
+            showError(wrapped instanceof Error ? wrapped.message : "Gagal memperbarui status.");
+          }
+        }
+      });
+
+      const jamFormat = (t) => {
+        if (!t || typeof t.toDate !== "function") return "";
+        return t.toDate().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+      };
+
+      // Tampil realtime dari Firestore
+      const q = query(koleksi, orderBy("waktu", "desc"));
+      onSnapshot(
+        q,
+        (snap) => {
+          hideError();
+          box.innerHTML = "";
+          if (snap.empty) {
+            const p = document.createElement("p");
+            p.className = "kasir-empty";
+            p.textContent = "Belum ada pesanan.";
+            box.appendChild(p);
+            jml.textContent = "0";
+            return;
+          }
+
+          let belum = 0;
+          snap.forEach((d) => {
+            const o = d.data();
+            const selesai = o.status === "selesai";
+            if (!selesai) belum++;
+
+            const card = document.createElement("article");
+            card.className = `kasir-card${selesai ? " selesai" : ""}`;
+
+            const top = document.createElement("div");
+            top.className = "kasir-card-top";
+
+            const meta = document.createElement("div");
+            const pemesan = document.createElement("div");
+            pemesan.className = "kasir-pemesan";
+            pemesan.textContent = o.nama_pemesan || "-";
+            const waktu = document.createElement("div");
+            waktu.className = "kasir-waktu";
+            waktu.textContent = `${jamFormat(o.waktu)}${selesai ? " · selesai" : ""}`;
+            meta.appendChild(pemesan);
+            meta.appendChild(waktu);
+            top.appendChild(meta);
+
+            if (!selesai) {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "kasir-btn-solid";
+              btn.dataset.id = d.id;
+              btn.textContent = "Selesai";
+              top.appendChild(btn);
+            }
+
+            card.appendChild(top);
+
+            const ul = document.createElement("ul");
+            ul.className = "kasir-items";
+            const items = Array.isArray(o.items) ? o.items : [];
+            items.forEach((it) => {
+              const li = document.createElement("li");
+              const left = document.createElement("span");
+              left.textContent = `${it.menu || "-"} `;
+              const small = document.createElement("small");
+              small.textContent = `x${it.jumlah || 1}`;
+              left.appendChild(small);
+
+              const right = document.createElement("span");
+              right.textContent = rupiah(it.subtotal);
+
+              li.appendChild(left);
+              li.appendChild(right);
+              ul.appendChild(li);
+            });
+            card.appendChild(ul);
+
+            const totalRow = document.createElement("div");
+            totalRow.className = "kasir-total";
+            const totalLabel = document.createElement("span");
+            totalLabel.textContent = "Total";
+            const totalVal = document.createElement("strong");
+            totalVal.textContent = rupiah(o.total);
+            totalRow.appendChild(totalLabel);
+            totalRow.appendChild(totalVal);
+            card.appendChild(totalRow);
+
+            box.appendChild(card);
+          });
+
+          jml.textContent = String(belum);
+        },
+        (err) => {
+          try {
+            handleFirestoreError(err, "list", "pesanan");
+          } catch (wrapped) {
+            showError(wrapped instanceof Error ? wrapped.message : "Gagal memuat pesanan.");
+          }
+        }
+      );
+    </script>
+  </body>
+</html>
